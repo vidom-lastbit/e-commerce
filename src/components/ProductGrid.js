@@ -1,8 +1,9 @@
 // src/components/ProductGrid.js
 
-import React from 'react';
+import React, { useState } from 'react';
 
-const productsData = [
+// DỮ LIỆU CHO NHÓM SẢN PHẨM 1: LAPTOP VĂN PHÒNG
+const officeProductsData = [
   {
     id: 1,
     title: 'LAPTOP ASUS EXPERTBOOK P1503CVA-I516-50W (INTEL CORE I5)',
@@ -11,7 +12,6 @@ const productsData = [
     brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/ASUS_Logo.svg/1280px-ASUS_Logo.svg.png',
     originalPrice: '15.990.000 đ',
     discountedPrice: '15.590.000 đ',
-    promotionText: '6 Khuyến mãi:',
   },
   {
     id: 2,
@@ -21,7 +21,6 @@ const productsData = [
     brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/03/Lenovo_Global_Corporate_Logo.png',
     originalPrice: '11.890.000 đ',
     discountedPrice: '9.990.000 đ',
-    promotionText: '3 Khuyến mãi:',
   },
   {
     id: 3,
@@ -31,7 +30,6 @@ const productsData = [
     brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/82/Dell_Logo.png',
     originalPrice: '16.990.000 đ',
     discountedPrice: '16.090.000 đ',
-    promotionText: 'Quà tặng 200k',
   },
   {
     id: 4,
@@ -41,7 +39,6 @@ const productsData = [
     brandLogoUrl: 'https://wallpapers.com/images/hd/mac-book-air-logo-uh8mmbtdv3oqt0eu.jpg',
     originalPrice: '28.990.000 đ',
     discountedPrice: '25.990.000 đ',
-    promotionText: 'Trả góp 0%',
   },
   {
     id: 5,
@@ -51,70 +48,214 @@ const productsData = [
     brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Acer_Logo.svg/2560px-Acer_Logo.svg.png',
     originalPrice: '14.290.000 đ',
     discountedPrice: '13.190.000 đ',
-    promotionText: '5 Khuyến mãi:',
-  },
-  {
-    id: 6,
-    title: 'LAPTOP HP 15S-FQ5162TU (CORE I5-1235U/8GB/512GB)',
-    imageUrl: 'https://au-files.apjonlinecdn.com/landingpages/content-pages/visid-rich-content/hp-omnibook-x-14-ai-laptop/images/w100_product_highlight_v1.png',
-    discount: -12,
-    brandLogoUrl: 'https://logos-world.net/wp-content/uploads/2020/11/Hewlett-Packard-Logo-2008-2014.png',
-    originalPrice: '17.490.000 đ',
-    discountedPrice: '15.390.000 đ',
-    promotionText: 'Tặng balo + Chuột',
-  },
-   {
-    id: 7,
-    title: 'LAPTOP GAMING GIGABYTE G5 MF (CORE I5-12450H/RTX 4050)',
-    imageUrl: 'https://nguyencongpc.vn/media/lib/13-04-2023/laptopgigabyteg5kf-e3vn313sh1.jpeg',
-    discount: -7,
-    brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Gigabyte_Technology_logo_20080107.svg/2560px-Gigabyte_Technology_logo_20080107.svg.png',
-    originalPrice: '23.490.000 đ',
-    discountedPrice: '21.990.000 đ',
-    promotionText: 'Bảo hành 2 năm',
   },
 ];
 
+// DỮ LIỆU CHO NHÓM SẢN PHẨM 2: ĐIỆN THOẠI
+const gamingProductsData = [
+  {
+    id: 8,
+    title: 'Iphone 16 pro max',
+    imageUrl: 'https://cdn.tgdd.vn/Products/Images/42/329151/iphone-16-pro-max-titan-trang-thumbtgdd-600x600.png',
+    discount: -5,
+    brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Apple_logo_black.svg',
+    originalPrice: '41.990.000 đ',
+    discountedPrice: '39.990.000 đ',
+  },
+  {
+    id: 9,
+    title: 'Samsung Galaxy Fold',
+    imageUrl: 'https://www.connecteddevices.co.za/cdn/shop/products/1091007805-samsung-galaxy-z-fold2-5g-256gb-mystic-black-1_1f408d1f-d5cf-4cc7-a9b5-90e20a769c1e_547x547.jpg?v=1634825492',
+    discount: -9,
+    brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b4/Samsung_wordmark.svg',
+    originalPrice: '32.990.000 đ',
+    discountedPrice: '29.990.000 đ',
+  },
+  {
+    id: 10,
+    title: 'SAMSUNG GALAXY S25 Ultra',
+    imageUrl: 'https://cuahangsamsung.vn/filemanager/userfiles/hinh-san-pham/s25-ul/sm-s938_galaxys25ultra_front_titaniumgray_241107.png',
+    discount: -7,
+    brandLogoUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b4/Samsung_wordmark.svg',
+    originalPrice: '23.490.000 đ',
+    discountedPrice: '21.990.000 đ',
+  },
+];
 
 const ProductGrid = () => {
+  // State cho modal chi tiết sản phẩm
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  // State cho modal thanh toán
+  const [isPaymentModalVisible, setPaymentModalVisible] = useState(false);
+  const [productForPayment, setProductForPayment] = useState(null);
+  // State cho thông báo "Thêm vào giỏ hàng"
+  const [isCartPopupVisible, setCartPopupVisible] = useState(false);
+
+  // Mở modal chi tiết sản phẩm
+  const handleProductClick = (product) => {
+    setSelectedProduct(product);
+  };
+
+  // Đóng modal chi tiết sản phẩm
+  const handleCloseModal = () => {
+    setSelectedProduct(null);
+  };
+
+  // Xử lý khi nhấn nút "Mua ngay"
+  const handleBuyNowClick = (product) => {
+    setProductForPayment(product);
+    setPaymentModalVisible(true);
+  };
+
+  // Đóng modal thanh toán
+  const handleClosePaymentModal = () => {
+    setPaymentModalVisible(false);
+    setProductForPayment(null);
+  };
+  
+  // Xử lý khi nhấn nút "Thêm vào giỏ hàng"
+  const handleAddToCartClick = () => {
+    setCartPopupVisible(true);
+    // Tự động ẩn thông báo sau 3 giây
+    setTimeout(() => {
+      setCartPopupVisible(false);
+    }, 3000);
+  };
+
   return (
-    <div className="product-section">
-      <div className="category-bar"></div>
-      <div className="product-grid">
-        {productsData.map((product) => (
-          <div key={product.id} className="product-card">
-            <div className="product-image-container">
-              <img 
-                src={product.imageUrl} 
-                alt={product.title} 
-                className="product-image"
-              />
-              <div className="discount-badge">{product.discount}%</div>
-            </div>
-
-            <div className="product-info">
-              <img 
-                src={product.brandLogoUrl} 
-                alt={`${product.title} brand logo`}
-                className="brand-logo"
-              />
-              
-              <h3 className="product-title">
-                {product.title}
-              </h3>
-
-              <div className="price-container">
-                <del className="original-price">{product.originalPrice}</del>
-                <span className="discounted-price">{product.discountedPrice}</span>
+    <>
+      {/* ===== KHU VỰC SẢN PHẨM THỨ NHẤT: MÁY TÍNH XÁCH TAY ===== */}
+      <div className="product-section">
+        <div className="category-bar">
+          <h2 className="category-title">Máy tính xách tay</h2>
+          <a href="#view-all-office" className="category-see-all">Xem tất cả &rarr;</a>
+        </div>
+        <div className="product-grid">
+          {officeProductsData.map((product) => (
+            <div key={product.id} className="product-card">
+              <div
+                className="product-image-container"
+                onClick={() => handleProductClick(product)}
+                style={{ cursor: 'pointer' }}
+              >
+                <img src={product.imageUrl} alt={product.title} className="product-image"/>
+                <div className="discount-badge">{product.discount}%</div>
               </div>
-
-              <p className="promotion-info">{product.promotionText}</p>
+              <div className="product-info">
+                <img src={product.brandLogoUrl} alt={`${product.title} brand logo`} className="brand-logo"/>
+                <h3 className="product-title">{product.title}</h3>
+                <div className="price-container">
+                  <del className="original-price">{product.originalPrice}</del>
+                  <span className="discounted-price">{product.discountedPrice}</span>
+                </div>
+                <div className="product-actions">
+                  <button className="btn-buy-now" onClick={() => handleBuyNowClick(product)}>Mua ngay</button>
+                  <button className="btn-add-to-cart" onClick={handleAddToCartClick}>Thêm vào Giỏ hàng</button>
+                </div>
+              </div>
             </div>
-
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
+
+      {/* ===== KHU VỰC SẢN PHẨM THỨ HAI: ĐIỆN THOẠI DI ĐỘNG ===== */}
+      <div className="product-section">
+        <div className="category-bar">
+          <h2 className="category-title">Điện thoại di động</h2>
+          <a href="#view-all-gaming" className="category-see-all">Xem tất cả &rarr;</a>
+        </div>
+        <div className="product-grid">
+          {gamingProductsData.map((product) => (
+            <div key={product.id} className="product-card">
+              <div
+                className="product-image-container"
+                onClick={() => handleProductClick(product)}
+                style={{ cursor: 'pointer' }}
+              >
+                <img src={product.imageUrl} alt={product.title} className="product-image"/>
+                <div className="discount-badge">{product.discount}%</div>
+              </div>
+              <div className="product-info">
+                <img src={product.brandLogoUrl} alt={`${product.title} brand logo`} className="brand-logo"/>
+                <h3 className="product-title">{product.title}</h3>
+                <div className="price-container">
+                  <del className="original-price">{product.originalPrice}</del>
+                  <span className="discounted-price">{product.discountedPrice}</span>
+                </div>
+                <div className="product-actions">
+                  <button className="btn-buy-now" onClick={() => handleBuyNowClick(product)}>Mua ngay</button>
+                  <button className="btn-add-to-cart" onClick={handleAddToCartClick}>Thêm vào Giỏ hàng</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ===== MODAL HIỂN THỊ CHI TIẾT SẢN PHẨM ===== */}
+      {selectedProduct && (
+        <div className="modal-overlay" onClick={handleCloseModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close-button" onClick={handleCloseModal}>&times;</button>
+            <div className="modal-product-layout">
+              <div className="modal-image-container">
+                <img src={selectedProduct.imageUrl} alt={selectedProduct.title} />
+              </div>
+              <div className="modal-info-container">
+                <h2 className="modal-product-title">{selectedProduct.title}</h2>
+                <img src={selectedProduct.brandLogoUrl} alt="Brand Logo" className="modal-brand-logo"/>
+                <div className="modal-price-container">
+                  <span className="modal-discounted-price">{selectedProduct.discountedPrice}</span>
+                  <del className="modal-original-price">{selectedProduct.originalPrice}</del>
+                  <span className="modal-discount-badge">Giảm {selectedProduct.discount}%</span>
+                </div>
+                <p>Đây là khu vực mô tả chi tiết về sản phẩm. Bạn có thể thêm các thông số kỹ thuật, đặc điểm nổi bật hoặc thông tin bảo hành ở đây để thu hút khách hàng.</p>
+                <div className="product-actions">
+                    <button className="btn-buy-now" onClick={() => handleBuyNowClick(selectedProduct)}>Mua ngay</button>
+                    <button className="btn-add-to-cart" onClick={handleAddToCartClick}>Thêm vào Giỏ hàng</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===== MODAL THANH TOÁN (HIỂN THỊ KHI NHẤN MUA NGAY) ===== */}
+      {isPaymentModalVisible && productForPayment && (
+        <div className="modal-overlay" onClick={handleClosePaymentModal}>
+          <div className="modal-content payment-modal-content" onClick={(e) => e.stopPropagation()}>
+            <button className="modal-close-button" onClick={handleClosePaymentModal}>&times;</button>
+            <h2 className="payment-modal-title">Thông Tin Thanh Toán</h2>
+            <p className="payment-modal-product">Sản phẩm: <strong>{productForPayment.title}</strong></p>
+            <p className="payment-modal-price">Tổng tiền: <strong>{productForPayment.discountedPrice}</strong></p>
+            <div className="payment-details">
+              <div className="payment-qr-code">
+                <p><strong>Quét mã QR để thanh toán</strong></p>
+                {/* Thay thế bằng ảnh QR Code của bạn */}
+                <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QR Code" />
+              </div>
+              <div className="payment-bank-info">
+                 <p><strong>Hoặc chuyển khoản tới:</strong></p>
+                 <ul>
+                   <li><strong>Ngân hàng:</strong> Techcombank</li>
+                   <li><strong>Số tài khoản:</strong> 1903 1234 5678</li>
+                   <li><strong>Chủ tài khoản:</strong> NGUYEN VAN A</li>
+                   <li><strong>Nội dung:</strong>{`Thanh toan don hang ${productForPayment.id}`}</li>
+                 </ul>
+              </div>
+            </div>
+            <p className="payment-thank-you">Cảm ơn bạn đã mua hàng!</p>
+          </div>
+        </div>
+      )}
+
+      {/* ===== THÔNG BÁO POP-UP THÊM VÀO GIỎ HÀNG ===== */}
+      {isCartPopupVisible && (
+        <div className="cart-popup">
+          <p>✔ Đã thêm sản phẩm vào giỏ hàng!</p>
+        </div>
+      )}
+    </>
   );
 };
 

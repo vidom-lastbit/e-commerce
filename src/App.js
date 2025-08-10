@@ -1,23 +1,23 @@
-import logo from './logo.svg';
-import './App.css';
+import React from 'react';
+import './App.css'; 
+import Header from './components/Header';
+import SocialSidebar from './components/SocialSidebar';
+import MainContent from './components/MainContent';
+import ProductGrid from './components/ProductGrid';
+import Footer from './components/Footer'; // 1. Import Footer
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <Header />
+      <div className="container">
+        <SocialSidebar />
+        <main>
+          <MainContent />
+          <ProductGrid />
+        </main>
+      </div>
+      <Footer /> {/* 2. Thêm Footer vào đây */}
     </div>
   );
 }

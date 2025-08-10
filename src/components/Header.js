@@ -37,11 +37,11 @@ const Header = () => {
 
         {isMenuOpen && (
           <div className="dropdown-menu">
-            <a href="#link1" className="menu-item">Trang chủ</a>
-            <a href="#link2" className="menu-item">Sản phẩm</a>
-            <a href="#link3" className="menu-item">Khuyến mãi</a>
-            <a href="#link4" className="menu-item">Giới thiệu</a>
-            <a href="#link5" className="menu-item">Liên hệ</a>
+            <a href="#link1" className="menu-item">Máy tính xách tay</a>
+            <a href="#link2" className="menu-item">Điện thoại di động</a>
+            <a href="#link3" className="menu-item">Máy tính để bàn</a>
+            <a href="#link4" className="menu-item">Máy tính bảng</a>
+            <a href="#link5" className="menu-item">Phụ kiện</a>
           </div>
         )}
       </div>
